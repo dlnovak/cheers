@@ -145,6 +145,10 @@
   .tagitem .rm{background:none;border:none;color:var(--oxblood);cursor:pointer;font-size:1rem;line-height:1;flex-shrink:0;opacity:.6}
   .tagitem .rm:hover{opacity:1}
   .tagitem .greet{font-weight:800;color:var(--oxblood);font-style:normal;margin-right:6px}
+  .tagitem .speaker-chip{display:inline-block;font-style:normal;font-weight:700;font-size:.68rem;letter-spacing:.03em;
+    background:var(--oxblood);color:#fff;padding:2px 8px;border-radius:6px;margin-right:8px;vertical-align:middle;white-space:nowrap}
+  .adder input.in-speaker{flex:0 0 130px;max-width:130px;background:#fbf3e6}
+  @media(max-width:560px){.adder input.in-speaker{flex:1 1 100%;max-width:none}}
   .tag-empty{font-size:.82rem;color:#9a7d4d;font-style:italic}
   .accent-amber{background:rgba(200,121,27,.09);border-color:rgba(200,121,27,.3)}
   .accent-navy{background:rgba(19,26,41,.06);border-color:rgba(88,110,160,.3)}
@@ -314,15 +318,20 @@ const EPISODES = [
     guests:[{a:"George Ball",r:"Derek Malone (voice, unseen)"}]},
 ];
 
+/* speaker:true  -> line-type field; each item gets an optional "who said it" chip.
+   Items for speaker fields are stored as {text, speaker}. A migration in epLog()
+   upgrades any old plain-string items automatically. */
 const LIST_FIELDS = [
   {key:"norm",    zone:"bits",     label:"When Norm walks in",      sub:"How he's greeted + his comeback line.", type:"pair", ph1:'Greeting — e.g. "NORM!"', ph2:"Norm's comeback line", accent:"accent-amber", italic:true, empty:"No Norm entrances logged yet."},
-  {key:"cliff",   zone:"bits",     label:"Cliff facts",             sub:'His "little-known fact is\u2026" trivia.', type:"single", ph1:"e.g. A little-known fact about the postal service\u2026", accent:"accent-navy", italic:true, empty:"No Cliff facts logged yet."},
-  {key:"smooth",  zone:"bits",     label:"Sam's smooth lines",      sub:"His ladies'-man one-liners.", type:"single", ph1:'e.g. "Where\u2019s your bathroom?" / "Next to my bedroom."', accent:"", italic:true, empty:"No smooth lines logged yet."},
-  {key:"lines",   zone:"bits",     label:"Favorite lines",          sub:"Any line that landed for you.", type:"single", ph1:"Type a line, hit add", accent:"", italic:true, empty:"No lines tagged yet."},
+  {key:"cliff",   zone:"bits",     label:"Cliff facts",             sub:'His "little-known fact is\u2026" trivia.', type:"single", speaker:true, ph1:"e.g. A little-known fact about the postal service\u2026", accent:"accent-navy", italic:true, empty:"No Cliff facts logged yet."},
+  {key:"smooth",  zone:"bits",     label:"Sam's smooth lines",      sub:"Ladies'-man one-liners \u2014 his, or ones aimed at him.", type:"single", speaker:true, ph1:'e.g. "Where\u2019s your bathroom?" / "Next to my bedroom."', accent:"", italic:true, empty:"No smooth lines logged yet."},
+  {key:"lines",   zone:"bits",     label:"Favorite lines",          sub:"Any line that landed for you.", type:"single", speaker:true, ph1:"Type a line, hit add", accent:"", italic:true, empty:"No lines tagged yet."},
+  {key:"gags",    zone:"bits",     label:"Running gags / callbacks", sub:"Bits that thread through the episode (or across episodes) and pay off later.", type:"single", speaker:true, ph1:"e.g. the sweat-glands thread \u2192 'Cool Hand Luke' \u2192 'Magnificent Pagan Beast'", accent:"accent-amber", italic:false, empty:"No running gags logged yet."},
   {key:"moments", zone:"bits",     label:"Moments that landed",     sub:"Beats you want to remember.", type:"single", ph1:"e.g. Sam and Diane's first kiss", accent:"", italic:false, empty:"No moments tagged yet."},
   {key:"samGirls",zone:"romance",  label:"Sam's girlfriends / flings", sub:"Who Sam's tangled up with this episode.", type:"single", ph1:"Name or description", accent:"", italic:false, empty:"None logged yet."},
   {key:"dianeRel",zone:"romance",  label:"Diane's relationships",   sub:"Diane's romantic entanglements.", type:"single", ph1:"Name or description", accent:"", italic:false, empty:"None logged yet."},
-  {key:"places",  zone:"world",    label:"Places outside the bar",  sub:"Anywhere we leave Cheers. (S1 fun fact: the whole season stays inside the bar, its office, the pool room, and the bathroom — so this may stay empty!)", type:"single", ph1:"e.g. a location outside Cheers", accent:"", italic:false, empty:"No outside places logged yet."},
+  {key:"facts",   zone:"record",   label:"Plot facts / continuity", sub:"Things to remember as fact \u2014 Sam's 3 years sober, Diane's backstory, who's related to whom.", type:"single", ph1:"e.g. Sam is 3 years sober; kept the bar from his drinking days", accent:"accent-navy", italic:false, empty:"No continuity facts logged yet."},
+  {key:"places",  zone:"record",   label:"Places outside the bar",  sub:"Anywhere we leave Cheers. (S1 fun fact: the whole season stays inside the bar, its office, the pool room, and the bathroom — so this may stay empty!)", type:"single", ph1:"e.g. a location outside Cheers", accent:"", italic:false, empty:"No outside places logged yet."},
 ];
 </script>
 
@@ -355,7 +364,17 @@ function epLog(n){
   if(typeof l.stars!=='number') l.stars=0;
   if(typeof l.laughs!=='number') l.laughs=0;
   ['coldOpen','guestNotes','samThoughts','notes'].forEach(k=>{ if(typeof l[k]!=='string') l[k]=""; });
-  LIST_FIELDS.forEach(f=>{ if(!Array.isArray(l[f.key])) l[f.key]=[]; });
+  LIST_FIELDS.forEach(f=>{
+    if(!Array.isArray(l[f.key])) l[f.key]=[];
+    // migrate speaker fields: old plain strings -> {text, speaker:""}
+    if(f.speaker){
+      l[f.key] = l[f.key].map(item =>
+        (typeof item === 'string') ? {text:item, speaker:""} :
+        (item && typeof item==='object') ? {text:item.text||"", speaker:item.speaker||""} :
+        {text:String(item), speaker:""}
+      );
+    }
+  });
   return l;
 }
 function isLogged(n){
@@ -406,8 +425,10 @@ function renderDashboard(){
   const withLines = logged.filter(ep=>(state[ep.e].lines||[]).length).sort((a,b)=>(state[b.e].stars||0)-(state[a.e].stars||0));
   const top = document.getElementById('topfav');
   if(withLines.length){
-    const ep = withLines[0]; const line = state[ep.e].lines[0];
-    top.innerHTML = `<div class="fav-line">&ldquo;${escapeHtml(line)}&rdquo;<span class="who">Your pick &middot; Ep ${ep.e}, ${ep.title}</span></div>`;
+    const ep = withLines[0]; const raw = state[ep.e].lines[0];
+    const line = (raw && typeof raw==='object') ? (raw.text||'') : raw;
+    const spk = (raw && typeof raw==='object' && raw.speaker) ? ` &mdash; ${escapeHtml(raw.speaker)}` : '';
+    top.innerHTML = `<div class="fav-line">&ldquo;${escapeHtml(line)}&rdquo;<span class="who">Your pick &middot; Ep ${ep.e}, ${ep.title}${spk}</span></div>`;
   } else {
     top.innerHTML = `<div class="fav-line empty-hint">Tag a favorite line in any episode and your standout quote shows up here.</div>`;
   }
@@ -460,9 +481,14 @@ function refreshDrawerHeight(inner){
   if(d && d.parentElement.classList.contains('open')) d.style.maxHeight = d.scrollHeight+'px';
 }
 function listFieldHtml(f){
-  const adder = f.type==='pair'
-    ? `<div class="adder two"><input type="text" data-in1 placeholder="${f.ph1}" /><input type="text" data-in2 placeholder="${f.ph2}" /><button data-add>Add</button></div>`
-    : `<div class="adder"><input type="text" data-in1 placeholder="${f.ph1}" /><button data-add>Add</button></div>`;
+  let adder;
+  if(f.type==='pair'){
+    adder = `<div class="adder two"><input type="text" data-in1 placeholder="${f.ph1}" /><input type="text" data-in2 placeholder="${f.ph2}" /><button data-add>Add</button></div>`;
+  } else if(f.speaker){
+    adder = `<div class="adder"><input type="text" class="in-speaker" data-speaker placeholder="Who said it?" /><input type="text" data-in1 placeholder="${f.ph1}" /><button data-add>Add</button></div>`;
+  } else {
+    adder = `<div class="adder"><input type="text" data-in1 placeholder="${f.ph1}" /><button data-add>Add</button></div>`;
+  }
   return `<div class="field" data-listfield="${f.key}"><label>${f.label}<span class="sublabel">${f.sub}</span></label>${adder}<div class="taglist" data-list></div></div>`;
 }
 function guestRefHtml(ep){
@@ -496,14 +522,15 @@ function buildLogForm(inner, ep){
     <div class="zone"><span class="zone-title">The Bits</span>${fieldsIn('bits')}</div>
     <div class="zone"><span class="zone-title">The Romances</span>${fieldsIn('romance')}</div>
 
-    <div class="zone"><span class="zone-title">The Cast &amp; The World</span>
+    <div class="zone"><span class="zone-title">The Cast</span>
       <div class="field"><label>Guest stars<span class="sublabel">Pre-loaded for this episode. Add your own notes below.</span></label>
         <div class="ref-tag">On the marquee</div>
         ${guestRefHtml(ep)}
         <textarea class="notes mini" data-guestnotes placeholder="Your notes on the guests — who stood out, who you recognized, etc.">${escapeHtml(l.guestNotes)}</textarea>
       </div>
-      ${fieldsIn('world')}
     </div>
+
+    <div class="zone"><span class="zone-title">The Record</span>${fieldsIn('record')}</div>
 
     <div class="zone"><span class="zone-title">Your Take</span>
       <div class="field"><label>Thoughts on Sam<span class="sublabel">Your running read on Sam Malone this episode.</span></label>
@@ -543,14 +570,17 @@ function buildLogForm(inner, ep){
   LIST_FIELDS.forEach(f=>{
     const wrap=inner.querySelector(`[data-listfield="${f.key}"]`);
     const in1=wrap.querySelector('[data-in1]'), in2=wrap.querySelector('[data-in2]');
+    const inSpk=wrap.querySelector('[data-speaker]');
     const add=()=>{
       if(f.type==='pair'){ const g=(in1.value||'').trim(),c=(in2.value||'').trim(); if(!g&&!c)return; l[f.key].push({greet:g,line:c}); in1.value='';in2.value='';in1.focus(); }
+      else if(f.speaker){ const v=(in1.value||'').trim(); if(!v)return; l[f.key].push({text:v, speaker:(inSpk.value||'').trim()}); in1.value='';inSpk.value='';in1.focus(); }
       else { const v=(in1.value||'').trim(); if(!v)return; l[f.key].push(v); in1.value='';in1.focus(); }
       renderListField(inner,n,f); commit(n,inner); refreshDrawerHeight(inner);
     };
     wrap.querySelector('[data-add]').addEventListener('click',add);
     in1.addEventListener('keydown',e=>{ if(e.key==='Enter')add(); });
     if(in2) in2.addEventListener('keydown',e=>{ if(e.key==='Enter')add(); });
+    if(inSpk) inSpk.addEventListener('keydown',e=>{ if(e.key==='Enter')add(); });
   });
 
   const bindText=(sel,prop)=>{ const el=inner.querySelector(sel);
@@ -583,6 +613,12 @@ function renderListField(inner,n,f){
   box.innerHTML=arr.map((item,i)=>{
     let txt;
     if(f.type==='pair'){ const g=item.greet?`<span class="greet">${escapeHtml(item.greet)}</span>`:''; txt=`${g}${item.line?escapeHtml(item.line):''}`; }
+    else if(f.speaker){
+      const t = item.text||'';
+      const body = f.italic?`&ldquo;${escapeHtml(t)}&rdquo;`:escapeHtml(t);
+      const spk = item.speaker ? `<span class="speaker-chip">${escapeHtml(item.speaker)}</span>` : '';
+      txt = `${spk}${body}`;
+    }
     else txt = f.italic?`&ldquo;${escapeHtml(item)}&rdquo;`:escapeHtml(item);
     return `<div class="tagitem ${f.accent} ${f.italic?'italic':''}"><span class="txt">${txt}</span><button class="rm" data-rm="${i}">&times;</button></div>`;
   }).join('');
@@ -625,6 +661,8 @@ let toastTimer;
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800); }
 
 function startApp(){
+  // upgrade any existing entries to the current data shape (speaker items, new fields)
+  Object.keys(state).forEach(k=>{ if(state[k] && typeof state[k]==='object') epLog(k); });
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('gate').classList.add('hidden');
   wireToolbar(); renderDashboard(); renderEpisodes();
