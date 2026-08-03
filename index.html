@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Cheers Log &mdash; Season One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Libre+Franklin:wght@400;500;600;700;800&family=Special+Elite&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --mahogany:#3b1f14;--mahogany-deep:#28130a;--oxblood:#6e1f24;--oxblood-lite:#8f2e30;
+    --brass:#c79a3e;--brass-bright:#eccf87;--amber:#c8791b;--ale:#b9701a;
+    --foam:#f4ead2;--chalk:#eae4d4;--navy:#131a29;--navy-lite:#1d2740;
+    --smoke:#9a8a6f;--ink:#1c120b;--paper:#f1e6ce;--good:#5b8c4a;--star:#e8b84b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Libre Franklin',system-ui,sans-serif;background:var(--mahogany-deep);color:var(--foam);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% -10%, rgba(199,154,62,.10), transparent 55%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg,#3b1f14 0%, #2a140b 60%, #1d0e07 100%);opacity:.9}
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 18px}
+  button{font-family:inherit}
+
+  /* ---- AUTH GATE ---- */
+  .gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(120% 90% at 50% 0%, rgba(199,154,62,.12), transparent 55%), linear-gradient(180deg,#3b1f14,#1d0e07)}
+  .gate-card{max-width:420px;width:100%;text-align:center;background:linear-gradient(165deg,#4a2818,#2a140b);
+    border:1px solid rgba(199,154,62,.35);border-radius:20px;padding:40px 32px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .gate-card .neon-sm{font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:2.8rem;color:#fff3d6;
+    text-shadow:0 0 4px #fff,0 0 14px var(--amber),0 0 30px #c8791b;margin-bottom:6px}
+  .gate-card p{color:var(--chalk);font-size:.95rem;margin:14px 0 24px}
+  .gate-card .est{font-family:'Special Elite',monospace;letter-spacing:.3em;color:var(--brass);font-size:.66rem;text-transform:uppercase;margin-bottom:8px}
+  .gbtn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#3c4043;border:none;border-radius:10px;
+    padding:12px 22px;font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .1s}
+  .gbtn:hover{transform:translateY(-1px)}
+  .gbtn svg{width:20px;height:20px}
+  .gate-msg{margin-top:18px;font-size:.82rem;color:#f0a0a2;min-height:1em}
+  .gate-note{margin-top:22px;font-size:.72rem;color:var(--smoke);line-height:1.5}
+  .signed-strip{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;justify-content:flex-end;
+    padding:8px 18px;background:rgba(20,13,7,.92);border-bottom:1px solid rgba(199,154,62,.25);font-size:.8rem;color:var(--chalk);backdrop-filter:blur(6px)}
+  .signed-strip .who{color:var(--brass-bright);font-weight:600}
+  .signed-strip .sync{color:var(--smoke);font-size:.72rem;font-family:'Special Elite',monospace;letter-spacing:.05em}
+  .signed-strip .sync.saving{color:var(--brass)}
+  .signed-strip button{background:none;border:1px solid rgba(199,154,62,.4);color:var(--chalk);border-radius:99px;padding:4px 12px;font-size:.72rem;cursor:pointer}
+  .signed-strip button:hover{border-color:var(--brass)}
+
+  header.hero{position:relative;z-index:1;text-align:center;padding:52px 20px 20px}
+  .est{font-family:'Special Elite',monospace;letter-spacing:.4em;color:var(--brass);font-size:.7rem;text-transform:uppercase;margin-bottom:16px;padding-left:.4em}
+  .neon{display:inline-block;font-family:'Playfair Display',serif;font-weight:900;font-style:italic;font-size:clamp(2.9rem,11vw,6.5rem);line-height:.9;color:#fff3d6;
+    text-shadow:0 0 4px #fff,0 0 11px var(--amber),0 0 26px #e8951f,0 0 44px #c8791b,0 0 66px #a85e10;animation:flicker 6s infinite}
+  .neon .sub{color:var(--brass-bright);font-size:.32em;vertical-align:middle;text-shadow:0 0 10px var(--brass);font-style:normal;letter-spacing:.05em}
+  @keyframes flicker{0%,19%,21%,23%,80%,100%{opacity:1}20%,22%{opacity:.62}82%{opacity:.86}}
+  @media(prefers-reduced-motion:reduce){.neon{animation:none}}
+  .tagline{margin:16px auto 0;max-width:620px;color:var(--chalk);font-size:1rem}
+  .tagline b{color:var(--brass-bright);font-weight:700}
+  .rail{height:8px;margin:26px auto 0;max-width:720px;border-radius:8px;background:linear-gradient(180deg,#f4e2a6,#c79a3e 45%,#7c5a1c);box-shadow:0 2px 0 rgba(0,0,0,.5),inset 0 1px 2px rgba(255,255,255,.6)}
+
+  .dash{margin:34px 0 10px}
+  .dash-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+  .dash-head h2{font-family:'Playfair Display',serif;font-weight:800;font-size:1.7rem}
+  .dash-head .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(199,154,62,.6),transparent)}
+  .dash-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  @media(max-width:880px){.dash-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.dash-grid{grid-template-columns:repeat(2,1fr)}}
+  .metric{background:linear-gradient(180deg,rgba(20,26,41,.92),rgba(14,18,30,.96));border:1px solid rgba(199,154,62,.32);border-radius:12px;padding:16px 10px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35)}
+  .metric .big{font-family:'Playfair Display',serif;font-weight:800;font-size:2rem;color:var(--brass-bright);line-height:1}
+  .metric .big small{font-size:.85rem;color:var(--smoke);font-weight:600}
+  .metric .lbl{font-family:'Special Elite',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--smoke);margin-top:7px}
+  .fav-line{margin-top:14px;background:var(--navy);border-left:3px solid var(--brass);border-radius:10px;padding:14px 16px;font-style:italic;color:var(--foam)}
+  .fav-line .who{display:block;font-style:normal;font-family:'Special Elite',monospace;font-size:.66rem;letter-spacing:.06em;color:var(--brass);margin-top:7px;text-transform:uppercase}
+  .empty-hint{color:var(--smoke);font-size:.9rem;font-style:italic}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:40px 0 18px}
+  .toolbar h2{font-family:'Playfair Display',serif;font-weight:800;font-size:1.6rem;margin-right:auto}
+  .seg{display:flex;background:rgba(20,26,41,.7);border:1px solid rgba(199,154,62,.3);border-radius:99px;overflow:hidden}
+  .seg button{background:none;border:none;color:var(--chalk);font-size:.76rem;font-weight:600;padding:7px 14px;cursor:pointer}
+  .seg button.on{background:var(--brass);color:var(--ink)}
+  .tool-btn{background:rgba(20,26,41,.7);color:var(--chalk);border:1px solid rgba(199,154,62,.3);border-radius:99px;padding:7px 14px;font-size:.76rem;font-weight:600;cursor:pointer;transition:border-color .15s}
+  .tool-btn:hover{border-color:var(--brass)}
+  .tool-btn.danger:hover{border-color:var(--oxblood-lite);color:#f0a0a2}
+
+  .eps{display:flex;flex-direction:column;gap:16px}
+  .ep{background:linear-gradient(178deg,rgba(244,234,210,.98),rgba(236,223,193,.98));color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.4);border:1px solid rgba(120,80,30,.25);position:relative}
+  .ep::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#c9c9c9,#c9c9c9)}
+  .ep.logged::before{background:linear-gradient(180deg,var(--brass),var(--amber),var(--oxblood))}
+  .ep-top{display:flex;gap:16px;align-items:flex-start;padding:18px 20px 14px 26px;cursor:pointer}
+  .ep-num{flex-shrink:0;text-align:center;font-family:'Playfair Display',serif}
+  .ep-num .e{display:block;font-size:2.3rem;font-weight:900;color:var(--oxblood);line-height:.85}
+  .ep-num .cap{font-family:'Special Elite',monospace;font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;color:var(--smoke);margin-top:4px}
+  .ep-body{flex:1;min-width:0}
+  .ep-title{font-family:'Playfair Display',serif;font-weight:800;font-size:1.4rem;line-height:1.08;color:var(--mahogany-deep)}
+  .ep-meta{font-family:'Special Elite',monospace;font-size:.68rem;letter-spacing:.05em;color:#7a5a34;margin-top:4px}
+  .ep-syn{margin-top:10px;font-size:.92rem;color:#40301f;line-height:1.5}
+  .ep-status{flex-shrink:0;text-align:right;align-self:center;min-width:96px}
+  .ep-mystars{font-size:1.05rem;letter-spacing:1px;color:#c9bfa8;white-space:nowrap}
+  .ep-mystars .fill{color:var(--star)}
+  .ep-laughchip{font-family:'Special Elite',monospace;font-size:.62rem;color:#8a6a3a;margin-top:3px}
+  .ep-status .badge{display:inline-block;margin-top:6px;font-family:'Special Elite',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:rgba(90,140,74,.16);color:#3f6b30;border:1px solid rgba(90,140,74,.4)}
+  .ep-status .badge.todo{background:rgba(120,80,30,.1);color:#8a6a3a;border-color:rgba(120,80,30,.3)}
+  .chev{margin-left:6px;color:var(--oxblood);font-size:1.2rem;user-select:none;transition:transform .25s;display:inline-block}
+  .ep.open .chev{transform:rotate(180deg)}
+
+  .ep-log{max-height:0;overflow:hidden;transition:max-height .45s ease;background:rgba(255,255,255,.4)}
+  .ep.open .ep-log{border-top:1px dashed rgba(120,80,30,.35)}
+  .log-inner{padding:8px 22px 24px 26px}
+
+  .zone{margin-top:24px;border:1px solid rgba(120,80,30,.22);border-radius:14px;padding:4px 18px 18px;background:rgba(255,255,255,.28)}
+  .zone > .zone-title{display:inline-block;font-family:'Special Elite',monospace;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:var(--oxblood);padding:5px 12px;border-radius:0 0 8px 8px;margin-left:-2px}
+  .field{margin-top:18px}
+  .field > label{display:block;font-family:'Special Elite',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);margin-bottom:8px}
+  .field > label .sublabel{display:block;text-transform:none;letter-spacing:0;font-family:'Libre Franklin',sans-serif;font-size:.76rem;color:#8a6a3a;font-weight:400;margin-top:3px}
+
+  .stars{display:flex;gap:4px;align-items:center}
+  .stars .s{font-size:1.9rem;color:#cbbfa6;cursor:pointer;line-height:1;transition:transform .1s,color .1s;user-select:none}
+  .stars .s:hover{transform:scale(1.15)}
+  .stars .s.on{color:var(--star)}
+  .stars-clear{margin-left:10px;font-size:.72rem;color:#9a7d4d;background:none;border:none;cursor:pointer;text-decoration:underline}
+
+  .laugh-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .laugh-btn{position:relative;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--amber),#a85e10);color:#fff;border:none;border-radius:99px;padding:14px 26px;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .08s}
+  .laugh-btn:active{transform:scale(.94)}
+  .laugh-btn .ha{font-size:1.15rem}
+  .laugh-count{font-family:'Playfair Display',serif;font-weight:900;font-size:2.6rem;color:var(--oxblood);line-height:1;min-width:54px;text-align:center}
+  .laugh-sub{font-family:'Special Elite',monospace;font-size:.62rem;letter-spacing:.1em;color:#8a6a3a;text-transform:uppercase}
+  .laugh-minus{background:rgba(59,31,20,.08);border:1px solid rgba(120,80,30,.3);color:var(--oxblood);border-radius:99px;width:34px;height:34px;font-size:1.2rem;cursor:pointer;line-height:1}
+  .laugh-minus:hover{background:rgba(59,31,20,.16)}
+  .laugh-pop{position:absolute;top:-6px;right:12px;color:#fff3d6;font-weight:900;font-size:1.1rem;opacity:0;pointer-events:none}
+  @keyframes floatup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
+  .laugh-pop.go{animation:floatup .6s ease forwards}
+  @media(prefers-reduced-motion:reduce){.laugh-pop.go{animation:none;opacity:0}}
+
+  .adder{display:flex;gap:8px;margin-bottom:8px}
+  .adder input{flex:1;min-width:0;border:1px solid rgba(120,80,30,.35);border-radius:8px;padding:9px 11px;font-size:.9rem;background:#fffdf6;color:var(--ink)}
+  .adder input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 2px rgba(200,121,27,.2)}
+  .adder.two input{flex:1 1 45%}
+  .adder button{background:var(--oxblood);color:#fff;border:none;border-radius:8px;padding:0 16px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+  .adder button:hover{background:var(--oxblood-lite)}
+  .taglist{display:flex;flex-direction:column;gap:6px}
+  .tagitem{display:flex;align-items:flex-start;gap:8px;background:rgba(59,31,20,.06);border:1px solid rgba(120,80,30,.2);border-radius:8px;padding:8px 10px;font-size:.9rem;color:#33241a}
+  .tagitem .txt{flex:1}
+  .tagitem.italic .txt{font-style:italic}
+  .tagitem .rm{background:none;border:none;color:var(--oxblood);cursor:pointer;font-size:1rem;line-height:1;flex-shrink:0;opacity:.6}
+  .tagitem .rm:hover{opacity:1}
+  .tagitem .greet{font-weight:800;color:var(--oxblood);font-style:normal;margin-right:6px}
+  .tag-empty{font-size:.82rem;color:#9a7d4d;font-style:italic}
+  .accent-amber{background:rgba(200,121,27,.09);border-color:rgba(200,121,27,.3)}
+  .accent-navy{background:rgba(19,26,41,.06);border-color:rgba(88,110,160,.3)}
+
+  /* baked-in reference chips */
+  .refchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .refchip{font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:7px;background:rgba(199,154,62,.15);color:#6e4a12;border:1px solid rgba(199,154,62,.45)}
+  .refchip .role{color:#9a7d4d;font-weight:400}
+  .ref-none{font-size:.8rem;color:#9a7d4d;font-style:italic;margin-bottom:6px}
+  .ref-tag{font-family:'Special Elite',monospace;font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:#b89152;margin-bottom:6px}
+
+  textarea.notes{width:100%;min-height:76px;border:1px solid rgba(120,80,30,.35);border-radius:10px;padding:12px 14px;font-family:inherit;font-size:.95rem;background:#fffdf6;color:var(--ink);resize:vertical;line-height:1.5}
+  textarea.notes:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 2px rgba(200,121,27,.2)}
+  textarea.sam{border-color:rgba(110,31,36,.4);background:#fff8f4}
+  textarea.sam:focus{border-color:var(--oxblood);box-shadow:0 0 0 2px rgba(110,31,36,.18)}
+  textarea.mini{min-height:54px}
+
+  .save-row{display:flex;align-items:center;gap:12px;margin-top:24px;flex-wrap:wrap}
+  .save-btn{background:var(--good);color:#fff;border:none;border-radius:99px;padding:10px 22px;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .save-btn:hover{filter:brightness(1.08)}
+  .saved-tick{color:var(--good);font-size:.85rem;font-weight:600;opacity:0;transition:opacity .2s}
+  .saved-tick.show{opacity:1}
+  .clear-log{background:none;border:none;color:#9a7d4d;font-size:.78rem;text-decoration:underline;cursor:pointer;margin-left:auto}
+
+  footer{text-align:center;padding:46px 20px 70px;color:var(--smoke);font-size:.82rem;position:relative;z-index:1}
+  footer .chalkboard{font-family:'Special Elite',monospace;color:var(--chalk);font-size:1rem;letter-spacing:.06em;margin-bottom:8px}
+  .persist-note{max-width:640px;margin:6px auto 0;font-size:.75rem;opacity:.7;line-height:1.5}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy-lite);color:var(--foam);border:1px solid var(--brass);padding:12px 20px;border-radius:99px;font-size:.85rem;z-index:50;opacity:0;pointer-events:none;transition:all .3s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH GATE ============ -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="est">Members Only &middot; Boston</div>
+    <div class="neon-sm">Cheers</div>
+    <p>Your personal <em>Cheers</em> viewing log. Sign in to open your tab.</p>
+    <button class="gbtn" id="googleBtn">
+      <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Sign in with Google
+    </button>
+    <div class="gate-msg" id="gateMsg"></div>
+    <div class="gate-note" id="gateNote">This log is private to its owner. Only the approved Google account can open it.</div>
+  </div>
+</div>
+
+<!-- ============ APP (hidden until signed in) ============ -->
+<div id="app" class="hidden">
+  <div class="signed-strip">
+    <span class="sync" id="syncState">All changes saved</span>
+    <span class="who" id="whoami"></span>
+    <button id="signout">Sign out</button>
+  </div>
+
+  <header class="hero">
+    <div class="est">My Personal Viewing Journal &middot; Season One</div>
+    <h1 class="neon">Cheers<span class="sub">MY LOG</span></h1>
+    <p class="tagline">Watch an episode, then log it all &mdash; the cold open, every laugh, every &ldquo;NORM!&rdquo;, Sam's smooth lines and flings, Diane's romances, Cliff's facts, and your take. Guest stars come pre-loaded.</p>
+    <div class="rail"></div>
+  </header>
+
+  <div class="wrap">
+    <section class="dash">
+      <div class="dash-head"><h2>Your Season So Far</h2><span class="line"></span></div>
+      <div class="dash-grid" id="metrics"></div>
+      <div id="topfav"></div>
+    </section>
+
+    <div class="toolbar">
+      <h2>The Episodes</h2>
+      <div class="seg" id="seg">
+        <button data-v="all" class="on">All</button>
+        <button data-v="logged">Logged</button>
+        <button data-v="todo">To Watch</button>
+      </div>
+      <button class="tool-btn" id="exportBtn">Export</button>
+      <button class="tool-btn" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+    </div>
+
+    <div class="eps" id="eps"></div>
+  </div>
+
+  <footer>
+    <div class="chalkboard">&mdash; Everybody knows YOUR name &mdash;</div>
+    <div>Your private log of <em>Cheers</em>, Season One.</div>
+    <div class="persist-note" id="persistNote">Signed in with Google. Your entries sync to your private cloud and follow you across devices.</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ================= CONFIG YOU FILL IN ================= -->
+<script>
+/* ============================================================
+   >>> FILL THESE IN AFTER YOU CREATE YOUR FIREBASE PROJECT <<<
+   See the setup steps I gave you in chat. Two things:
+     1) FIREBASE_CONFIG  — paste the config object from Firebase console
+     2) OWNER_EMAIL      — your Gmail; only this account can use the app
+   Until FIREBASE_CONFIG.apiKey is filled, the app runs in LOCAL mode
+   (saves to this browser only) so you can still use it before setup.
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_apiKey_HERE",
+  authDomain: "PASTE_authDomain_HERE",
+  projectId: "PASTE_projectId_HERE",
+  storageBucket: "PASTE_storageBucket_HERE",
+  messagingSenderId: "PASTE_messagingSenderId_HERE",
+  appId: "PASTE_appId_HERE"
+};
+const OWNER_EMAIL = "PASTE_YOUR_GMAIL_HERE@gmail.com";
+</script>
+
+<!-- ================= EPISODE + GUEST REFERENCE DATA ================= -->
+<script>
+/* Guest stars are baked-in reference (sourced from Wikipedia's Cheers S1 pages).
+   You add your own NOTES on them in the log; the chip list itself is read-only. */
+const EPISODES = [
+  {e:1,title:"Give Me a Ring Sometime",date:"Sep 30, 1982",syn:"The pilot. Grad student Diane is stranded at the bar when her professor-fiancé bolts, and reluctantly takes a waitressing job, kicking off the war of wits with owner Sam Malone.",
+    guests:[{a:"Michael McGuire",r:"Prof. Sumner Sloane"}]},
+  {e:2,title:"Sam's Women",date:"Oct 7, 1982",syn:"Diane's presence makes Sam self-conscious about the string of beautiful, not-so-bright women he dates; Coach's blunt honesty forces some reckoning.",
+    guests:[{a:"Donnelly Rhodes",r:"Leo"}]},
+  {e:3,title:"The Tortelli Tort",date:"Oct 14, 1982",syn:"Carla attacks a loudmouth Yankees fan who then threatens to sue, and Sam orders her to control her temper or lose her job.",
+    guests:[{a:"Ron Karabatsos",r:"Big Eddie"}]},
+  {e:4,title:"Sam at Eleven",date:"Oct 21, 1982",syn:"A sportscaster interviews Sam about his glory days, then abandons the interview mid-sentence for a bigger story, leaving Sam crushed and Diane consoling him.",
+    guests:[{a:"Fred Dryer",r:"Dave Richards"},{a:"Harry Anderson",r:"Harry 'the Hat' Gittes (first appearance)"}]},
+  {e:5,title:"Coach's Daughter",date:"Oct 28, 1982",syn:"Coach sees that his daughter's self-important fiancé is all wrong for her, and gently tells her she deserves better in a quietly moving scene.",
+    guests:[{a:"Allyce Beasley",r:"Lisa Pantusso"},{a:"Philip Charles MacKenzie",r:"Roy"}]},
+  {e:6,title:"Any Friend of Diane's",date:"Nov 4, 1982",syn:"Diane's heartbroken college friend decides a fling with a cad is what she needs — and sets her sights on Sam, to Diane's horror.",
+    guests:[{a:"Julia Duffy",r:"Rebecca Prout"},{a:"Macon McCalman",r:"Norm's client"}]},
+  {e:7,title:"Friends, Romans, Accountants",date:"Nov 11, 1982",syn:"Norm hires a date to impress his boss and leans on Sam to host a disastrous toga-themed office party at Cheers.",
+    guests:[{a:"James Read",r:"Herbert Sawyer (Norm's boss)"}]},
+  {e:8,title:"Truce or Consequences",date:"Nov 18, 1982",syn:"Sam tries to broker peace between Diane and Carla; Carla spins a fake story that Sam fathered one of her kids, to prove Diane can't keep a secret.",
+    guests:[]},
+  {e:9,title:"Coach Returns to Action",date:"Nov 25, 1982",syn:"On a cold Boston night, Coach develops a sweet crush on his glamorous new neighbor Nina — and Sam nearly moves in on her himself.",
+    guests:[{a:"Murphy Cross",r:"Nina"},{a:"Bill Wiley",r:"Tour guide"}]},
+  {e:10,title:"Endless Slumper",date:"Dec 2, 1982",syn:"Sam lends his lucky bottle cap to a slumping pitcher, then spirals when he can't get it back, convinced he's lost his own mojo.",
+    guests:[{a:"Christopher McDonald",r:"Rick (slumping pitcher)"}]},
+  {e:11,title:"One for the Book",date:"Dec 9, 1982",syn:"Diane collects patrons' stories in a notebook; a shy young man visits before entering a monastery and an old veteran waits for a reunion.",
+    guests:[{a:"Boyd Bodwell",r:"Kevin"},{a:"Ian Wolfe",r:"Buzz (WWI veteran)"}]},
+  {e:12,title:"The Spy Who Came In for a Cold One",date:"Dec 16, 1982",syn:"A charming regular spins tales of being a wartime spy and poet; Diane is enchanted until she's forced to expose him as a fraud.",
+    guests:[{a:"Ellis Rabb",r:"'Eric Finch' / Thomas Hilliard III"}]},
+  {e:13,title:"Now Pitching, Sam Malone",date:"Jan 6, 1983",syn:"A slick agent signs Sam to pitch products and beds him, reigniting his appetite for fame; Diane watches him get used.",
+    guests:[{a:"Barbara Babcock",r:"Lana Marshall"}]},
+  {e:14,title:"Let Me Count the Ways",date:"Jan 13, 1983",syn:"Diane's cat dies and she seeks comfort, but the regulars are glued to a Celtics game — and only Sam notices her grief.",
+    guests:[{a:"Mark King",r:"Marshall Lipton"}]},
+  {e:15,title:"Father Knows Last",date:"Jan 20, 1983",syn:"Pregnant Carla cons a gullible acquaintance into believing he's the father so her child will have a well-off dad; Diane disapproves.",
+    guests:[{a:"Mark King",r:"Marshall Lipton"}]},
+  {e:16,title:"The Boys in the Bar",date:"Jan 27, 1983",syn:"Sam's old teammate comes out in a memoir; panicked regulars pressure Sam to keep Cheers from becoming a 'gay bar.' A landmark episode.",
+    guests:[{a:"Alan Autry",r:"Tom Kenderson"}]},
+  {e:17,title:"Diane's Perfect Date",date:"Feb 10, 1983",syn:"Too proud to admit their attraction, Sam and Diane dare each other to arrange the other's perfect date — and it goes catastrophically wrong.",
+    guests:[{a:"Gretchen Corbett",r:"Gretchen"},{a:"Derek McGrath",r:"Andy (Andy-Andy)"}]},
+  {e:18,title:"No Contest",date:"Feb 17, 1983",syn:"Sam enters Diane in a 'Miss Boston Barmaid' contest without telling her; the committed feminist is appalled, then determined to win.",
+    guests:[]},
+  {e:19,title:"Pick a Con... Any Con",date:"Feb 24, 1983",syn:"Coach is fleeced by a smooth card shark, so the gang recruits an even craftier hustler for a con-within-a-con to get his money back.",
+    guests:[{a:"Harry Anderson",r:"Harry 'the Hat' Gittes"},{a:"Reid Shelton",r:"George Wheeler"}]},
+  {e:20,title:"Someone Single, Someone Blue",date:"Mar 3, 1983",syn:"Diane's mother will lose her fortune unless Diane marries by a deadline, so Diane asks Sam to marry her as a favor — and the subtext surfaces.",
+    guests:[{a:"Glynis Johns",r:"Helen Chambers"},{a:"Duncan Ross",r:"Boggs (chauffeur)"}]},
+  {e:21,title:"Showdown, Part 1",date:"Mar 24, 1983",syn:"Sam's charming brother Derek visits and effortlessly wins over everyone, especially Diane, igniting Sam's deepest insecurities.",
+    guests:[{a:"George Ball",r:"Derek Malone (voice, unseen)"}]},
+  {e:22,title:"Showdown, Part 2",date:"Mar 31, 1983",syn:"The legendary finale. Sam and Diane stop dueling and admit the truth in a blistering argument that tips into the show's most famous kiss.",
+    guests:[{a:"George Ball",r:"Derek Malone (voice, unseen)"}]},
+];
+
+const LIST_FIELDS = [
+  {key:"norm",    zone:"bits",     label:"When Norm walks in",      sub:"How he's greeted + his comeback line.", type:"pair", ph1:'Greeting — e.g. "NORM!"', ph2:"Norm's comeback line", accent:"accent-amber", italic:true, empty:"No Norm entrances logged yet."},
+  {key:"cliff",   zone:"bits",     label:"Cliff facts",             sub:'His "little-known fact is\u2026" trivia.', type:"single", ph1:"e.g. A little-known fact about the postal service\u2026", accent:"accent-navy", italic:true, empty:"No Cliff facts logged yet."},
+  {key:"smooth",  zone:"bits",     label:"Sam's smooth lines",      sub:"His ladies'-man one-liners.", type:"single", ph1:'e.g. "Where\u2019s your bathroom?" / "Next to my bedroom."', accent:"", italic:true, empty:"No smooth lines logged yet."},
+  {key:"lines",   zone:"bits",     label:"Favorite lines",          sub:"Any line that landed for you.", type:"single", ph1:"Type a line, hit add", accent:"", italic:true, empty:"No lines tagged yet."},
+  {key:"moments", zone:"bits",     label:"Moments that landed",     sub:"Beats you want to remember.", type:"single", ph1:"e.g. Sam and Diane's first kiss", accent:"", italic:false, empty:"No moments tagged yet."},
+  {key:"samGirls",zone:"romance",  label:"Sam's girlfriends / flings", sub:"Who Sam's tangled up with this episode.", type:"single", ph1:"Name or description", accent:"", italic:false, empty:"None logged yet."},
+  {key:"dianeRel",zone:"romance",  label:"Diane's relationships",   sub:"Diane's romantic entanglements.", type:"single", ph1:"Name or description", accent:"", italic:false, empty:"None logged yet."},
+  {key:"places",  zone:"world",    label:"Places outside the bar",  sub:"Anywhere we leave Cheers. (S1 fun fact: the whole season stays inside the bar, its office, the pool room, and the bathroom — so this may stay empty!)", type:"single", ph1:"e.g. a location outside Cheers", accent:"", italic:false, empty:"No outside places logged yet."},
+];
+</script>
+
+<!-- ================= FIREBASE (loaded, used only if configured) ================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const CONFIGURED = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE");
+
+/* ---------- shared state ---------- */
+let state = {};
+let currentView = 'all';
+let cloud = null;   // {db, user} when signed in
+let saveTimer = null;
+
+const LOCAL_KEY = "cheers-log-s1-v3";
+
+function blankEntry(){
+  const o = {stars:0, laughs:0, coldOpen:"", guestNotes:"", samThoughts:"", notes:""};
+  LIST_FIELDS.forEach(f=> o[f.key]=[]);
+  return o;
+}
+function epLog(n){
+  if(!state[n]) state[n] = blankEntry();
+  const l = state[n];
+  if(typeof l.stars!=='number') l.stars=0;
+  if(typeof l.laughs!=='number') l.laughs=0;
+  ['coldOpen','guestNotes','samThoughts','notes'].forEach(k=>{ if(typeof l[k]!=='string') l[k]=""; });
+  LIST_FIELDS.forEach(f=>{ if(!Array.isArray(l[f.key])) l[f.key]=[]; });
+  return l;
+}
+function isLogged(n){
+  const l = state[n]; if(!l) return false;
+  if(l.stars || l.laughs) return true;
+  if((l.coldOpen&&l.coldOpen.trim())||(l.guestNotes&&l.guestNotes.trim())||(l.samThoughts&&l.samThoughts.trim())||(l.notes&&l.notes.trim())) return true;
+  return LIST_FIELDS.some(f=> Array.isArray(l[f.key]) && l[f.key].length);
+}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function totalOf(key){ return EPISODES.reduce((sum,ep)=>{ const l=state[ep.e]; return sum + (l && Array.isArray(l[key]) ? l[key].length : 0); },0); }
+
+/* ---------- persistence: local OR cloud ---------- */
+function setSync(txt, saving){
+  const el = document.getElementById('syncState');
+  if(!el) return; el.textContent = txt; el.classList.toggle('saving', !!saving);
+}
+async function persist(){
+  if(cloud){
+    setSync('Saving…', true);
+    try{
+      await setDoc(doc(cloud.db,'logs',cloud.user.uid), {email:cloud.user.email, updated:Date.now(), state});
+      setSync('All changes saved', false);
+    }catch(err){ setSync('Offline — will retry', false); console.error(err); }
+  } else {
+    try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }catch(e){ window.__mem=state; }
+  }
+}
+function queueSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(persist, 500); }
+
+function loadLocal(){
+  try{ const raw = localStorage.getItem(LOCAL_KEY); return raw?JSON.parse(raw):{}; }
+  catch(e){ return window.__mem||{}; }
+}
+
+/* ============ RENDER ============ */
+function renderDashboard(){
+  const logged = EPISODES.filter(ep=>isLogged(ep.e));
+  const rated = EPISODES.filter(ep=> state[ep.e] && state[ep.e].stars>0);
+  const avgStars = rated.length ? (rated.reduce((s,ep)=>s+state[ep.e].stars,0)/rated.length) : 0;
+  const laughTotal = EPISODES.reduce((s,ep)=> s+((state[ep.e]&&state[ep.e].laughs)||0),0);
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="big">${logged.length}<small>/22</small></div><div class="lbl">Logged</div></div>
+    <div class="metric"><div class="big">${avgStars? avgStars.toFixed(1):'&ndash;'}<small>${avgStars?' ★':''}</small></div><div class="lbl">Avg Rating</div></div>
+    <div class="metric"><div class="big">${laughTotal}</div><div class="lbl">Total Laughs</div></div>
+    <div class="metric"><div class="big">${totalOf('norm')}</div><div class="lbl">Norm Entrances</div></div>
+    <div class="metric"><div class="big">${totalOf('cliff')}</div><div class="lbl">Cliff Facts</div></div>
+    <div class="metric"><div class="big">${totalOf('smooth')}</div><div class="lbl">Sam's Smooth Lines</div></div>`;
+  const withLines = logged.filter(ep=>(state[ep.e].lines||[]).length).sort((a,b)=>(state[b.e].stars||0)-(state[a.e].stars||0));
+  const top = document.getElementById('topfav');
+  if(withLines.length){
+    const ep = withLines[0]; const line = state[ep.e].lines[0];
+    top.innerHTML = `<div class="fav-line">&ldquo;${escapeHtml(line)}&rdquo;<span class="who">Your pick &middot; Ep ${ep.e}, ${ep.title}</span></div>`;
+  } else {
+    top.innerHTML = `<div class="fav-line empty-hint">Tag a favorite line in any episode and your standout quote shows up here.</div>`;
+  }
+}
+
+const epsEl = ()=>document.getElementById('eps');
+function starRow(n){ const st=state[n]?state[n].stars:0; let o=''; for(let i=1;i<=5;i++)o+=`<span class="${i<=st?'fill':''}">★</span>`; return o; }
+function laughChip(n){ const c=state[n]?(state[n].laughs||0):0; return c?`${c} laugh${c===1?'':'s'}`:''; }
+
+function renderEpisodes(){
+  const list = EPISODES.filter(ep=>{
+    if(currentView==='logged') return isLogged(ep.e);
+    if(currentView==='todo') return !isLogged(ep.e);
+    return true;
+  });
+  const host = epsEl(); host.innerHTML='';
+  if(!list.length){ host.innerHTML=`<div class="fav-line empty-hint" style="text-align:center">Nothing here yet — switch to “All” and log a night at the bar.</div>`; return; }
+  list.forEach(ep=>{
+    const logged = isLogged(ep.e);
+    const card = document.createElement('article');
+    card.className = 'ep' + (logged?' logged':''); card.dataset.ep = ep.e;
+    card.innerHTML = `
+      <div class="ep-top">
+        <div class="ep-num"><span class="e">${ep.e}</span><span class="cap">Ep</span></div>
+        <div class="ep-body">
+          <div class="ep-title">${ep.title}</div>
+          <div class="ep-meta">${ep.date}</div>
+          <p class="ep-syn">${ep.syn}</p>
+        </div>
+        <div class="ep-status">
+          <div class="ep-mystars">${starRow(ep.e)}</div>
+          <div class="ep-laughchip">${laughChip(ep.e)}</div>
+          <span class="badge ${logged?'':'todo'}">${logged?'Logged':'To watch'}</span>
+          <span class="chev">&#9662;</span>
+        </div>
+      </div>
+      <div class="ep-log"><div class="log-inner" data-inner="${ep.e}"></div></div>`;
+    const top = card.querySelector('.ep-top');
+    const drawer = card.querySelector('.ep-log');
+    top.addEventListener('click', ()=>{
+      const open = card.classList.toggle('open');
+      if(open){ buildLogForm(card.querySelector('.log-inner'), ep); drawer.style.maxHeight = drawer.scrollHeight+'px'; }
+      else drawer.style.maxHeight='0';
+    });
+    host.appendChild(card);
+  });
+}
+function refreshDrawerHeight(inner){
+  const d = inner.closest('.ep-log');
+  if(d && d.parentElement.classList.contains('open')) d.style.maxHeight = d.scrollHeight+'px';
+}
+function listFieldHtml(f){
+  const adder = f.type==='pair'
+    ? `<div class="adder two"><input type="text" data-in1 placeholder="${f.ph1}" /><input type="text" data-in2 placeholder="${f.ph2}" /><button data-add>Add</button></div>`
+    : `<div class="adder"><input type="text" data-in1 placeholder="${f.ph1}" /><button data-add>Add</button></div>`;
+  return `<div class="field" data-listfield="${f.key}"><label>${f.label}<span class="sublabel">${f.sub}</span></label>${adder}<div class="taglist" data-list></div></div>`;
+}
+function guestRefHtml(ep){
+  if(!ep.guests || !ep.guests.length) return `<div class="ref-none">No credited guest stars this episode.</div>`;
+  return `<div class="refchips">` + ep.guests.map(g=>`<span class="refchip">${escapeHtml(g.a)} <span class="role">— ${escapeHtml(g.r)}</span></span>`).join('') + `</div>`;
+}
+
+function buildLogForm(inner, ep){
+  const n = ep.e; const l = epLog(n);
+  const fieldsIn = zone => LIST_FIELDS.filter(f=>f.zone===zone).map(listFieldHtml).join('');
+  inner.innerHTML = `
+    <div class="zone"><span class="zone-title">Ratings</span>
+      <div class="field"><label>Overall rating</label>
+        <div class="stars">${[1,2,3,4,5].map(i=>`<span class="s ${i<=l.stars?'on':''}" data-star="${i}">★</span>`).join('')}<button class="stars-clear" data-clearstars>clear</button></div>
+      </div>
+      <div class="field"><label>Laugh tracker<span class="sublabel">Hit the button every time you laugh.</span></label>
+        <div class="laugh-wrap">
+          <button class="laugh-btn" data-laugh><span class="ha">😂</span> I laughed<span class="laugh-pop" data-pop>+1</span></button>
+          <span class="laugh-count" data-laughcount>${l.laughs}</span><span class="laugh-sub">laughs</span>
+          <button class="laugh-minus" data-laughminus title="Miscount? Subtract one">&minus;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone"><span class="zone-title">The Cold Open</span>
+      <div class="field"><label>Before the theme song<span class="sublabel">The teaser bit that opens the episode.</span></label>
+        <textarea class="notes mini" data-coldopen placeholder="What was the cold open? Any good gag before the credits?">${escapeHtml(l.coldOpen)}</textarea>
+      </div>
+    </div>
+
+    <div class="zone"><span class="zone-title">The Bits</span>${fieldsIn('bits')}</div>
+    <div class="zone"><span class="zone-title">The Romances</span>${fieldsIn('romance')}</div>
+
+    <div class="zone"><span class="zone-title">The Cast &amp; The World</span>
+      <div class="field"><label>Guest stars<span class="sublabel">Pre-loaded for this episode. Add your own notes below.</span></label>
+        <div class="ref-tag">On the marquee</div>
+        ${guestRefHtml(ep)}
+        <textarea class="notes mini" data-guestnotes placeholder="Your notes on the guests — who stood out, who you recognized, etc.">${escapeHtml(l.guestNotes)}</textarea>
+      </div>
+      ${fieldsIn('world')}
+    </div>
+
+    <div class="zone"><span class="zone-title">Your Take</span>
+      <div class="field"><label>Thoughts on Sam<span class="sublabel">Your running read on Sam Malone this episode.</span></label>
+        <textarea class="notes sam" data-sam placeholder="How'd Sam come off? Charming, a heel, growing up, backsliding?">${escapeHtml(l.samThoughts)}</textarea>
+      </div>
+      <div class="field"><label>General notes / mini-review</label>
+        <textarea class="notes" data-notes placeholder="Anything else you want to remember about this episode.">${escapeHtml(l.notes)}</textarea>
+      </div>
+    </div>
+
+    <div class="save-row">
+      <button class="save-btn" data-save>Save this entry</button>
+      <span class="saved-tick" data-tick>&#10003; Saved</span>
+      <button class="clear-log" data-clearlog>Clear this episode</button>
+    </div>`;
+
+  LIST_FIELDS.forEach(f=> renderListField(inner, n, f));
+
+  inner.querySelectorAll('[data-star]').forEach(st=>st.addEventListener('click',()=>{
+    l.stars=parseInt(st.dataset.star,10);
+    inner.querySelectorAll('[data-star]').forEach(s=>s.classList.toggle('on',parseInt(s.dataset.star,10)<=l.stars));
+    commit(n,inner);
+  }));
+  inner.querySelector('[data-clearstars]').addEventListener('click',()=>{
+    l.stars=0; inner.querySelectorAll('[data-star]').forEach(s=>s.classList.remove('on')); commit(n,inner);
+  });
+
+  const countEl=inner.querySelector('[data-laughcount]'), pop=inner.querySelector('[data-pop]');
+  inner.querySelector('[data-laugh]').addEventListener('click',()=>{
+    l.laughs=(l.laughs||0)+1; countEl.textContent=l.laughs;
+    pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go'); commit(n,inner);
+  });
+  inner.querySelector('[data-laughminus]').addEventListener('click',()=>{
+    if((l.laughs||0)>0){ l.laughs--; countEl.textContent=l.laughs; commit(n,inner); }
+  });
+
+  LIST_FIELDS.forEach(f=>{
+    const wrap=inner.querySelector(`[data-listfield="${f.key}"]`);
+    const in1=wrap.querySelector('[data-in1]'), in2=wrap.querySelector('[data-in2]');
+    const add=()=>{
+      if(f.type==='pair'){ const g=(in1.value||'').trim(),c=(in2.value||'').trim(); if(!g&&!c)return; l[f.key].push({greet:g,line:c}); in1.value='';in2.value='';in1.focus(); }
+      else { const v=(in1.value||'').trim(); if(!v)return; l[f.key].push(v); in1.value='';in1.focus(); }
+      renderListField(inner,n,f); commit(n,inner); refreshDrawerHeight(inner);
+    };
+    wrap.querySelector('[data-add]').addEventListener('click',add);
+    in1.addEventListener('keydown',e=>{ if(e.key==='Enter')add(); });
+    if(in2) in2.addEventListener('keydown',e=>{ if(e.key==='Enter')add(); });
+  });
+
+  const bindText=(sel,prop)=>{ const el=inner.querySelector(sel);
+    el.addEventListener('input',e=>{ l[prop]=e.target.value; });
+    el.addEventListener('change',()=>commit(n,inner)); };
+  bindText('[data-coldopen]','coldOpen');
+  bindText('[data-guestnotes]','guestNotes');
+  bindText('[data-sam]','samThoughts');
+  bindText('[data-notes]','notes');
+
+  inner.querySelector('[data-save]').addEventListener('click',()=>{
+    commit(n,inner);
+    const t=inner.querySelector('[data-tick]'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600);
+    toast('Entry saved');
+  });
+  inner.querySelector('[data-clearlog]').addEventListener('click',()=>{
+    if(!confirm('Clear your entire log for episode '+n+'?')) return;
+    delete state[n]; queueSave(); renderDashboard();
+    const card=inner.closest('.ep');
+    card.classList.remove('logged','open'); card.querySelector('.ep-log').style.maxHeight='0';
+    card.querySelector('.ep-mystars').innerHTML=starRow(n); card.querySelector('.ep-laughchip').textContent='';
+    const b=card.querySelector('.badge'); b.textContent='To watch'; b.classList.add('todo');
+    toast('Episode cleared');
+  });
+}
+
+function renderListField(inner,n,f){
+  const l=epLog(n); const box=inner.querySelector(`[data-listfield="${f.key}"] [data-list]`); const arr=l[f.key];
+  if(!arr.length){ box.innerHTML=`<div class="tag-empty">${f.empty}</div>`; return; }
+  box.innerHTML=arr.map((item,i)=>{
+    let txt;
+    if(f.type==='pair'){ const g=item.greet?`<span class="greet">${escapeHtml(item.greet)}</span>`:''; txt=`${g}${item.line?escapeHtml(item.line):''}`; }
+    else txt = f.italic?`&ldquo;${escapeHtml(item)}&rdquo;`:escapeHtml(item);
+    return `<div class="tagitem ${f.accent} ${f.italic?'italic':''}"><span class="txt">${txt}</span><button class="rm" data-rm="${i}">&times;</button></div>`;
+  }).join('');
+  box.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{
+    arr.splice(parseInt(b.dataset.rm,10),1); renderListField(inner,n,f); commit(n,inner); refreshDrawerHeight(inner);
+  }));
+}
+
+function commit(n,inner){
+  queueSave();
+  const card=inner.closest('.ep');
+  card.classList.toggle('logged',isLogged(n));
+  card.querySelector('.ep-mystars').innerHTML=starRow(n);
+  card.querySelector('.ep-laughchip').textContent=laughChip(n);
+  const b=card.querySelector('.badge');
+  if(isLogged(n)){ b.textContent='Logged'; b.classList.remove('todo'); } else { b.textContent='To watch'; b.classList.add('todo'); }
+  renderDashboard();
+}
+
+/* ---------- toolbar ---------- */
+function wireToolbar(){
+  document.getElementById('seg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); currentView=b.dataset.v; renderEpisodes();
+  });
+  document.getElementById('exportBtn').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download='my-cheers-log-s1.json'; a.click(); URL.revokeObjectURL(url); toast('Log exported');
+  });
+  document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change',e=>{
+    const file=e.target.files[0]; if(!file)return; const r=new FileReader();
+    r.onload=()=>{ try{ const d=JSON.parse(r.result); if(typeof d!=='object')throw 0; state=d; persist(); renderDashboard(); renderEpisodes(); toast('Log imported'); }catch(err){ toast('Could not read that file'); } };
+    r.readAsText(file); e.target.value='';
+  });
+}
+let toastTimer;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),1800); }
+
+function startApp(){
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('gate').classList.add('hidden');
+  wireToolbar(); renderDashboard(); renderEpisodes();
+}
+
+/* ============ AUTH FLOW ============ */
+const gateMsg = document.getElementById('gateMsg');
+
+if(!CONFIGURED){
+  /* LOCAL MODE — no Firebase yet. Let the owner use it now; saves to this browser. */
+  document.getElementById('gateNote').innerHTML =
+    "<b>Setup not finished yet.</b> Firebase isn't configured, so the app is running in local-only mode (saves to this browser). Fill in FIREBASE_CONFIG and OWNER_EMAIL at the top of index.html to turn on Google login and cloud sync.";
+  document.getElementById('googleBtn').addEventListener('click',()=>{
+    state = loadLocal();
+    document.getElementById('whoami').textContent = 'local mode';
+    document.getElementById('syncState').textContent = 'Saved in this browser';
+    document.getElementById('persistNote').innerHTML =
+      "<b>Local mode:</b> entries save to this browser only. Finish Firebase setup for cross-device cloud sync. Use <b>Export</b> to back up.";
+    startApp();
+  });
+  document.getElementById('googleBtn').innerHTML = 'Enter (local mode)';
+  document.getElementById('signout')?.addEventListener('click',()=>location.reload());
+} else {
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  document.getElementById('googleBtn').addEventListener('click', async ()=>{
+    gateMsg.textContent='';
+    try{ await signInWithPopup(auth, provider); }
+    catch(err){ gateMsg.textContent = 'Sign-in failed. Please try again.'; console.error(err); }
+  });
+  document.getElementById('signout').addEventListener('click',()=>signOut(auth));
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user){
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('gate').classList.remove('hidden');
+      return;
+    }
+    // OWNER LOCK: only the approved Gmail may proceed
+    if(user.email !== OWNER_EMAIL){
+      gateMsg.textContent = 'This account isn’t authorized for this log.';
+      await signOut(auth);
+      return;
+    }
+    cloud = {db, user};
+    document.getElementById('whoami').textContent = user.email;
+    setSync('Loading…', true);
+    try{
+      const snap = await getDoc(doc(db,'logs',user.uid));
+      state = (snap.exists() && snap.data().state) ? snap.data().state : {};
+      setSync('All changes saved', false);
+    }catch(err){ state={}; setSync('Offline', false); console.error(err); }
+    startApp();
+  });
+}
+</script>
+</body>
+</html>
